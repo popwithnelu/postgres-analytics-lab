@@ -22,6 +22,9 @@ used here.
   - `revenue_by_category` — revenue and units per category (join + GROUP BY)
   - `top_customers` — customers ranked by total spend, with a validated limit
   - `monthly_revenue` — revenue grouped by month
+  - `monthly_revenue_growth` — month-over-month revenue change and
+    percentage growth (CTE + `LAG` window function; the first month
+    reports `None` for change)
   - `running_revenue` — per-order revenue with a running total (window function)
   - `customers_without_orders` — LEFT JOIN anti-pattern
   - `similar_documents` — documents ranked by cosine similarity to a
