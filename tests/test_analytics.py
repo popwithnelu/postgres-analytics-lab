@@ -35,6 +35,21 @@ def test_monthly_revenue(conn):
     assert rows[0]["revenue"] == 158.00
 
 
+def test_monthly_revenue_growth(conn):
+    rows = queries.monthly_revenue_growth(conn)
+    assert [r["month"] for r in rows] == ["2026-01", "2026-02", "2026-03"]
+    # First month has no predecessor.
+    assert rows[0]["revenue"] == 158.00
+    assert rows[0]["change"] is None
+    assert rows[0]["growth_pct"] is None
+    # Feb 141.50 vs Jan 158.00; Mar 114.50 vs Feb 141.50.
+    assert rows[1]["change"] == -16.50
+    assert rows[1]["growth_pct"] == -10.44
+    assert rows[2]["revenue"] == 114.50
+    assert rows[2]["change"] == -27.00
+    assert rows[2]["growth_pct"] == -19.08
+
+
 def test_running_revenue_window(conn):
     rows = queries.running_revenue(conn)
     assert rows[0]["running_total"] == 79.00
