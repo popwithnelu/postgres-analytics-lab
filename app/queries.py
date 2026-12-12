@@ -57,6 +57,37 @@ def monthly_revenue(conn: sqlite3.Connection) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def monthly_revenue_growth(conn: sqlite3.Connection) -> list[dict]:
+    """Monthly revenue with month-over-month change (LAG window function).
+
+    A common table expression first reduces orders to one row per month,
+    then LAG reaches back to the previous month so each row can report
+    the absolute change and percentage growth. The first month has no
+    predecessor, so its change fields are None.
+    """
+    rows = conn.execute(
+        """
+        WITH monthly AS (
+            SELECT substr(o.ordered_on, 1, 7) AS month,
+                   SUM(o.quantity * p.price) AS revenue
+            FROM orders o
+            JOIN products p ON p.id = o.product_id
+            GROUP BY month
+        )
+        SELECT month,
+               ROUND(revenue, 2) AS revenue,
+               ROUND(revenue - LAG(revenue) OVER (ORDER BY month), 2)
+                   AS change,
+               ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+                     / LAG(revenue) OVER (ORDER BY month), 2)
+                   AS growth_pct
+        FROM monthly
+        ORDER BY month
+        """
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def running_revenue(conn: sqlite3.Connection) -> list[dict]:
     """Per-order revenue with a running total (window function)."""
     rows = conn.execute(
